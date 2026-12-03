@@ -901,7 +901,7 @@ html, body {
 .master-palette-grid {
   margin-top: 13px;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 9px;
 }
 
@@ -1261,4 +1261,312 @@ body.privacy-curtain-active::after {
   font-size: 13px;
   line-height: 1.65;
   color: var(--ink-1);
+}
+
+/* =========================================================================
+   #01 HAOQI 全屏雾蓝百叶阳光云纹 + 十字细网格 + 3D 玻璃 hello 首屏扉页
+   统一缓动：cubic-bezier(0.22, 1, 0.36, 1)
+   ========================================================================= */
+
+.louver-sky-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crosshair-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.032) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 0h3.5M0 0v3.5M48 0h-3.5M0 48v-3.5' stroke='%23000000' stroke-opacity='0.14' stroke-width='1'/%3E%3C/svg%3E");
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .crosshair-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(210, 228, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(210, 228, 255, 0.04) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 0h3.5M0 0v3.5M48 0h-3.5M0 48v-3.5' stroke='%23cfe2ff' stroke-opacity='0.15' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+body.haoqi-sky-active .louver-sky-canvas,
+body.haoqi-sky-active .crosshair-grid-overlay {
+  opacity: 1;
+}
+
+body.haoqi-sky-active .skyspace-layer {
+  opacity: 0;
+}
+
+.haoqi-hero-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100svh;
+  min-height: 580px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(20px + var(--safe-top)) 28px calc(24px + var(--safe-bottom));
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.haoqi-hero-stage.hero-hidden {
+  display: none !important;
+}
+
+/* Three.js 3D 玻璃 hello 与钴蓝箭头层（严格位于大标题后面一层 z-index: 2） */
+.haoqi-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+}
+
+/* 四角等宽小字 HUD（z-index: 4） */
+.haoqi-hud-top,
+.haoqi-hud-bottom {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  color: #000000;
+}
+
+[data-theme="dark"] .haoqi-hud-top,
+[data-theme="dark"] .haoqi-hud-bottom {
+  color: rgba(238, 243, 252, 0.88);
+}
+
+.haoqi-hud-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.haoqi-collapse-chip {
+  border: 0.5px solid rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: inherit;
+  font-family: var(--cjk-stack);
+  font-size: 10.5px;
+  font-weight: 550;
+  letter-spacing: 0.02em;
+  padding: 2.5px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .haoqi-collapse-chip {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.haoqi-collapse-chip:hover {
+  background: rgba(255, 255, 255, 0.68);
+  transform: translateY(-1px);
+}
+
+.haoqi-hud-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: nowrap;
+}
+
+.haoqi-mono-link {
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  cursor: pointer;
+  opacity: 0.82;
+  position: relative;
+  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.haoqi-mono-link:hover {
+  opacity: 1;
+}
+
+.haoqi-mono-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.haoqi-mono-link:hover::after {
+  transform: scaleX(1);
+}
+
+.haoqi-hud-meta {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.86;
+  white-space: nowrap;
+}
+
+/* 左下角三行墨黑粗体大标题（无衬线、字重 800、字号约 6vw、行距 1.05，位于 hello 前一层 z-index: 3） */
+.haoqi-headline-wrap {
+  position: absolute;
+  left: 28px;
+  bottom: calc(64px + var(--safe-bottom));
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.haoqi-headline-line {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(40px, 6vw, 108px);
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+  color: #000000;
+  text-transform: uppercase;
+  white-space: pre;
+}
+
+[data-theme="dark"] .haoqi-headline-line {
+  color: #f3f6fc;
+}
+
+/* 收起态顶部窄条：一键重新展开 3D 光影扉页 */
+.hero-collapsed-ribbon {
+  margin: 0 22px 4px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-collapsed-ribbon:active {
+  transform: scale(0.97);
+}
+
+.hero-ribbon-arrow {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #3080D8;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  box-shadow: 0 3px 8px rgba(48, 128, 216, 0.35);
+}
+
+/* 手机竖屏自适应：避开底部悬浮胶囊栏，保持四角小字与三行大标题清晰舒展 */
+@media (max-width: 767px) {
+  .haoqi-hero-stage {
+    padding: calc(14px + var(--safe-top)) 18px calc(86px + var(--safe-bottom));
+  }
+
+  .haoqi-hud-top,
+  .haoqi-hud-bottom {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    gap: 8px;
+  }
+
+  .haoqi-hud-nav {
+    gap: 10px;
+  }
+
+  .haoqi-headline-wrap {
+    left: 18px;
+    bottom: calc(114px + var(--safe-bottom));
+  }
+
+  .haoqi-headline-line {
+    font-size: clamp(36px, 11.2vw, 52px);
+  }
+}
+
+/* 桌面端 16:9 宽屏响应式：首屏 100% 铺满一屏，下滑后的手记流/唱片馆居中精排 */
+@media (min-width: 768px) {
+  .haoqi-hero-stage {
+    padding: 26px 36px 26px;
+  }
+
+  .haoqi-headline-wrap {
+    left: 36px;
+    bottom: 66px;
+  }
+
+  .top-utility-bar,
+  .editorial-masthead,
+  .search-drawer,
+  .moments-stream,
+  .atelier-stack {
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-collapsed-ribbon-row {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .vinyl-featured-hero {
+    max-width: 840px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .vinyl-grid {
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
 }

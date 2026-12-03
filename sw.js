@@ -1,8 +1,10 @@
-const CACHE_NAME = "solomoments-pwa-v4";
+const CACHE_NAME = "solomoments-pwa-v5";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./haoqi-stage.js",
+  "./vendor/three.min.js",
   "./app.js",
   "./manifest.webmanifest",
   "./apple-touch-icon.png",

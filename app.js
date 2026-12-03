@@ -6,8 +6,18 @@
   const DB_VERSION = 1;
   const MONTHS_UPPER = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
-  // 8 组清透水彩双色大师色盘（含昼夜天光映射时段）
+  // 9 组清透大师色盘（首位为 #01 HAOQI 雾蓝百叶阳光动态着色器旗舰色盘）
   const MASTER_PALETTES = [
+    {
+      id: "haoqi-mist",
+      name: "雾蓝百叶",
+      period: "百叶晴光",
+      aura1: "#88A8D9",
+      aura2: "#3080D8",
+      accent: "#1e56a0",
+      canvasLight: "#BFDDF0",
+      canvasDark: "#0c1421"
+    },
     {
       id: "lapis-dusk",
       name: "暮海群青",
@@ -142,21 +152,46 @@
   };
 
   // 根据一天中真实时刻挑选对应的天光大师色盘
+  function findPaletteById(id) {
+    return MASTER_PALETTES.find((p) => p.id === id) || MASTER_PALETTES[0];
+  }
+
   function pickCircadianPalette() {
     const h = new Date().getHours();
-    if (h >= 5 && h < 9) return MASTER_PALETTES[1];   // 破晓 · 天青汝窑
-    if (h >= 9 && h < 14) return MASTER_PALETTES[2];  // 午前 · 晴空海盐
-    if (h >= 14 && h < 17) return MASTER_PALETTES[3]; // 午后 · 宣纸花青
-    if (h >= 17 && h < 20) return MASTER_PALETTES[0]; // 傍晚 · 暮海群青
-    if (h >= 20 && h < 23) return MASTER_PALETTES[5]; // 夜读 · 莫奈睡莲
-    return MASTER_PALETTES[4];                        // 子夜 · 北欧峡湾
+    if (h >= 5 && h < 9) return findPaletteById("ru-celadon");     // 破晓 · 天青汝窑
+    if (h >= 9 && h < 14) return findPaletteById("haoqi-mist");    // 午前 · 雾蓝百叶
+    if (h >= 14 && h < 17) return findPaletteById("xuan-indigo");  // 午后 · 宣纸花青
+    if (h >= 17 && h < 20) return findPaletteById("lapis-dusk");   // 傍晚 · 暮海群青
+    if (h >= 20 && h < 23) return findPaletteById("water-lilies"); // 夜读 · 莫奈睡莲
+    return findPaletteById("nordic-fjord");                        // 子夜 · 北欧峡湾
   }
 
   function loadAppearance() {
     try {
       const saved = JSON.parse(localStorage.getItem("solomoments.appearance_v4") || "{}");
-      const autoMode = saved.autoColorMode || "circadian"; // circadian | shuffle | manual
-      let palette = MASTER_PALETTES.find((p) => p.id === saved.paletteId) || pickCircadianPalette();
+      const migratedHaoqi = localStorage.getItem("solomoments.haoqiDefaultV1") === "1";
+      if (!migratedHaoqi) {
+        localStorage.setItem("solomoments.haoqiDefaultV1", "1");
+        const upgraded = {
+          themeMode: saved.themeMode || "light",
+          autoColorMode: "manual",
+          paletteId: "haoqi-mist",
+          customAura1: saved.customAura1 || "#88A8D9",
+          customAura2: saved.customAura2 || "#3080D8",
+          useCustomHex: false,
+          auraStrength: typeof saved.auraStrength === "number" ? saved.auraStrength : 0.22,
+          glassOpacity: typeof saved.glassOpacity === "number" ? saved.glassOpacity : 0.74,
+          cjkFontId: saved.cjkFontId || "apple-sans",
+          latinFontId: saved.latinFontId || "times",
+          fontSize: typeof saved.fontSize === "number" ? saved.fontSize : 15.2,
+          customFontName: saved.customFontName || ""
+        };
+        localStorage.setItem("solomoments.appearance_v4", JSON.stringify(upgraded));
+        return upgraded;
+      }
+
+      const autoMode = saved.autoColorMode || "manual"; // circadian | shuffle | manual
+      let palette = MASTER_PALETTES.find((p) => p.id === saved.paletteId) || findPaletteById("haoqi-mist");
 
       if (autoMode === "circadian") {
         palette = pickCircadianPalette();
@@ -174,23 +209,23 @@
         customAura2: saved.customAura2 || palette.aura2,
         useCustomHex: Boolean(saved.useCustomHex),
         auraStrength: typeof saved.auraStrength === "number" ? saved.auraStrength : 0.22,
-        glassOpacity: typeof saved.glassOpacity === "number" ? saved.glassOpacity : 0.72,
+        glassOpacity: typeof saved.glassOpacity === "number" ? saved.glassOpacity : 0.74,
         cjkFontId: saved.cjkFontId || "apple-sans",
         latinFontId: saved.latinFontId || "times",
         fontSize: typeof saved.fontSize === "number" ? saved.fontSize : 15.2,
         customFontName: saved.customFontName || ""
       };
     } catch (_) {
-      const p = pickCircadianPalette();
+      const p = findPaletteById("haoqi-mist");
       return {
         themeMode: "light",
-        autoColorMode: "circadian",
+        autoColorMode: "manual",
         paletteId: p.id,
         customAura1: p.aura1,
         customAura2: p.aura2,
         useCustomHex: false,
         auraStrength: 0.22,
-        glassOpacity: 0.72,
+        glassOpacity: 0.74,
         cjkFontId: "apple-sans",
         latinFontId: "times",
         fontSize: 15.2,
@@ -217,6 +252,7 @@
 
   const state = {
     tab: "feed",
+    heroCollapsed: localStorage.getItem("solomoments.heroCollapsed") === "1",
     appearance: loadAppearance(),
     backupMeta: loadBackupMeta(),
     lockEnabled: localStorage.getItem("solomoments.lockEnabled") === "1",
@@ -275,6 +311,8 @@
     }
   }
   if (params.get("cjk")) state.appearance.cjkFontId = params.get("cjk");
+  if (params.get("hero") === "0") state.heroCollapsed = true;
+  if (params.get("hero") === "1") state.heroCollapsed = false;
   const isGlassRefractionDemo = params.get("glassDemo") === "1";
 
   let dbInstance = null;
@@ -945,7 +983,7 @@
     const modeBadge = state.appearance.useCustomHex ? "自定光晕" : pal.name;
 
     return `
-      <div class="top-utility-bar">
+      <div id="momentsStreamAnchor" class="top-utility-bar">
         <button class="palette-prism-pill quartz-glass" title="轻点切换下一组大师色盘" data-action="cycle-palette">
           <span class="prism-dot"></span>
           <span>${esc(modeBadge)}</span>
@@ -957,6 +995,15 @@
           <button class="circle-icon-btn quartz-glass" title="更换头像" data-action="pick-avatar">${avatarNode}</button>
         </div>
       </div>
+
+      ${state.heroCollapsed ? `
+        <div class="hero-collapsed-ribbon-row">
+          <button class="hero-collapsed-ribbon quartz-glass" data-action="toggle-hero-collapse">
+            <span class="hero-ribbon-arrow">↓</span>
+            <span>HELLO · 展开首屏 3D 光影扉页</span>
+          </button>
+        </div>
+      ` : ""}
 
       <header class="editorial-masthead">
         <div class="masthead-kicker">${kickerStr}</div>
@@ -1085,6 +1132,18 @@
       </header>
 
       <section class="atelier-stack">
+        <!-- 0. 首屏 3D 光影扉页开关 -->
+        <div class="atelier-card quartz-glass">
+          <div class="atelier-title">首屏 3D 光影扉页（hello · 雾蓝百叶）</div>
+          <div class="seg-control" style="grid-template-columns:1fr 1fr">
+            <button class="seg-btn ${!state.heroCollapsed ? "active" : ""}" data-action="set-hero-collapse" data-hc="0">展开完整首屏</button>
+            <button class="seg-btn ${state.heroCollapsed ? "active" : ""}" data-action="set-hero-collapse" data-hc="1">收起为窄刊头</button>
+          </div>
+          <div style="font-size:12px;color:var(--ink-2);margin-top:8px;line-height:1.55">
+            开启后首页顶部展示半透明折射玻璃 <code>hello</code> 与钴蓝跟随箭头，上滑或点击箭头即可直达下方手记流。
+          </div>
+        </div>
+
         <!-- 1. 自动色彩流转引擎与大师色卡 -->
         <div class="atelier-card quartz-glass">
           <div class="atelier-title">自动色彩搭配引擎</div>
@@ -1522,6 +1581,23 @@
     `;
 
     bindInteractiveControls();
+
+    if (window.HaoqiStageController) {
+      let effectiveTheme = state.appearance.themeMode;
+      if (effectiveTheme === "system") {
+        effectiveTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      const sorted = sortMoments(state.moments);
+      const latestWithWeather = sorted.find((m) => m.weather && String(m.weather).trim());
+      window.HaoqiStageController.sync({
+        showHeroStage: state.tab === "feed" && !state.heroCollapsed,
+        useHaoqiSky: !state.appearance.useCustomHex && state.appearance.paletteId === "haoqi-mist",
+        isDark: effectiveTheme === "dark",
+        nickname: state.profile.nickname,
+        weather: latestWithWeather ? latestWithWeather.weather : "晴空",
+        entriesCount: state.moments.length
+      });
+    }
   }
 
   function bindInteractiveControls() {
@@ -1877,8 +1953,23 @@
     const mid = btn.getAttribute("data-mid");
 
     if (action === "switch-tab") {
-      state.tab = btn.getAttribute("data-tab");
+      const nextTab = btn.getAttribute("data-tab");
+      const changed = state.tab !== nextTab;
+      state.tab = nextTab;
       render();
+      if (changed) window.scrollTo(0, 0);
+    } else if (action === "hero-scroll-feed") {
+      if (window.HaoqiStageController) window.HaoqiStageController.scrollToFeed();
+    } else if (action === "toggle-hero-collapse") {
+      state.heroCollapsed = !state.heroCollapsed;
+      localStorage.setItem("solomoments.heroCollapsed", state.heroCollapsed ? "1" : "0");
+      render();
+      if (!state.heroCollapsed) window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (action === "set-hero-collapse") {
+      state.heroCollapsed = btn.getAttribute("data-hc") === "1";
+      localStorage.setItem("solomoments.heroCollapsed", state.heroCollapsed ? "1" : "0");
+      render();
+      showToast(state.heroCollapsed ? "已收起首屏为窄刊头" : "已展开首屏 3D 光影扉页");
     } else if (action === "cycle-palette") {
       const idx = MASTER_PALETTES.findIndex((p) => p.id === state.appearance.paletteId);
       const next = MASTER_PALETTES[(idx + 1) % MASTER_PALETTES.length];
